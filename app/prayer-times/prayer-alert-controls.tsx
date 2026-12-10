@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PrayerName } from "@/lib/prayer-alerts";
 
@@ -513,26 +514,33 @@ export default function PrayerAlertControls({
             </p>
           )}
           {(!subscription || !hasLocationConsent) && (
-            <label className="mt-3 flex items-start gap-2 text-sm leading-6 text-slate-700">
-              <input
-                type="checkbox"
-                checked={hasLocationConsent}
-                onChange={(event) => {
-                  setHasLocationConsent(event.target.checked);
-                  if (event.target.checked) {
-                    window.localStorage.setItem(consentKey, "true");
-                  } else {
-                    window.localStorage.removeItem(consentKey);
-                  }
-                }}
-                className="mt-1 accent-amber-800"
-              />
-              <span>
-                {isArabic
-                  ? "أوافق على حفظ إحداثيات موقعي بعد تقريبها وجدول الصلاة واشتراك الإشعارات في Upstash لإرسال التنبيهات. يمكنني حذفها بإيقاف الإشعارات."
-                  : "I agree to store my rounded coordinates, prayer schedule, and notification subscription in Upstash to send alerts. I can remove them by disabling notifications."}
-              </span>
-            </label>
+            <>
+              <label className="mt-3 flex items-start gap-2 text-sm leading-6 text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={hasLocationConsent}
+                  onChange={(event) => {
+                    setHasLocationConsent(event.target.checked);
+                    if (event.target.checked) {
+                      window.localStorage.setItem(consentKey, "true");
+                    } else {
+                      window.localStorage.removeItem(consentKey);
+                    }
+                  }}
+                  className="mt-1 accent-amber-800"
+                />
+                <span>
+                  {isArabic
+                    ? "أوافق على حفظ إحداثيات موقعي بعد تقريبها وجدول الصلاة واشتراك الإشعارات في Upstash لإرسال التنبيهات. يمكنني حذفها بإيقاف الإشعارات."
+                    : "I agree to store my rounded coordinates, prayer schedule, and notification subscription in Upstash to send alerts. I can remove them by disabling notifications."}
+                </span>
+              </label>
+              <p className="mt-2 text-sm">
+                <Link href="/privacy" className="font-bold text-amber-800 underline">
+                  {isArabic ? "سياسة الخصوصية" : "Privacy policy"}
+                </Link>
+              </p>
+            </>
           )}
 
           <div className="mt-4 flex flex-wrap gap-3">
@@ -632,13 +640,16 @@ export default function PrayerAlertControls({
           )}
           <p className="mt-3 text-xs leading-5 text-slate-500">
             {isArabic ? "التسجيل: " : "Recording: "}
+            <span className="font-semibold">{isArabic ? "محمد رمضان سعد - الحرم المكي" : "Muhammad Ramadan Saad - Al-Haram al-Makki"}</span>
+            <br />
+            {isArabic ? "المصدر: " : "Source: "}
             <a
-              href="https://commons.wikimedia.org/wiki/File:Adhan.ogg"
+              href="https://www.assabile.com/adhan-call-prayer"
               target="_blank"
               rel="noreferrer"
               className="underline underline-offset-2"
             >
-              Aishatu98 · Wikimedia Commons · CC0 1.0
+              Assabile - Islamic Audio Library
             </a>
           </p>
         </div>
