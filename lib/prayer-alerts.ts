@@ -482,6 +482,7 @@ async function deliverPrayerAlert(redis: Redis, member: string, now: number) {
         body,
         url: "/prayer-times",
         tag: `prayer-${scheduled.date}-${scheduled.prayer}`,
+        audio: "/audio/adhan.mp3",
       }),
       { TTL: 600, urgency: "high" },
     );
