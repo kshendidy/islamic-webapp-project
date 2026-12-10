@@ -657,7 +657,7 @@ export default function PrayerAlertControls({
 
       <audio
         ref={audioRef}
-        src="/audio/adhan.mp3"
+        src="/audio/adhan.mp3?v=20261210"
         preload="auto"
         className="sr-only"
         onPlay={() => setAudioPlaying(true)}

@@ -21,7 +21,7 @@ self.addEventListener("push", (event) => {
   };
 
   if (typeof data.audio === "string") {
-    const audioUrl = new URL(data.audio, self.location.origin).href;
+    const audioUrl = new URL(data.audio + "?v=20261210", self.location.origin).href;
     Object.assign(notificationOptions, {
       badge: "/favicon.ico",
     });
