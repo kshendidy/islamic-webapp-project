@@ -28,7 +28,11 @@ Build and run the focused tests with an installed Android SDK and Java 17:
 ```powershell
 cd android
 .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+node --test version.test.mjs
 ```
+
+Keep the TWA manifest's version fields, Gradle version, and website APK link
+in sync when releasing an Android update.
 
 The resulting `app\build\outputs\apk\debug\app-debug.apk` is signed with the
 local Android debug key. It is for testing, not Play Store distribution; an
