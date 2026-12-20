@@ -1,10 +1,12 @@
 import {
   deletePrayerSubscription,
+  hasPrayerSubscription,
   parsePrayerAlertSettings,
   parsePushEndpoint,
   PrayerAlertError,
   savePrayerSubscription,
 } from "@/lib/prayer-alerts";
+import { hasAdhkarSubscription } from "@/lib/adhkar-alerts";
 
 export const runtime = "nodejs";
 
@@ -56,6 +58,10 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (typeof body === "object" && body !== null && "action" in body && body.action === "status") {
+      if (!("endpoint" in body)) throw new PrayerAlertError("Invalid notification subscription.", 400);
+      return Response.json({ enabled: await hasPrayerSubscription(parsePushEndpoint(body.endpoint)) });
+    }
     const settings = parsePrayerAlertSettings(body);
     await savePrayerSubscription(settings);
     return Response.json({ success: true });
@@ -88,7 +94,7 @@ export async function DELETE(request: Request) {
     }
     const endpoint = parsePushEndpoint(body.endpoint);
     await deletePrayerSubscription(endpoint);
-    return Response.json({ success: true });
+    return Response.json({ success: true, subscriptionInUse: await hasAdhkarSubscription(endpoint) });
   } catch (error) {
     return errorResponse(error);
   }

@@ -1,0 +1,34 @@
+@layer tokens {
+  :root {
+    --sanctuary-canvas: #041012;
+    --sanctuary-canvas-end: #071a1d;
+    --sanctuary-surface: #0c2627;
+    --sanctuary-raised: #123333;
+    --sanctuary-ink: #f7f3e8;
+    --sanctuary-muted: #c9c2b2;
+    --sanctuary-gold: #d4af37;
+    --sanctuary-highlight: #f9e29c;
+    --sanctuary-bronze: #8a6d1c;
+    --sanctuary-emerald: #10b981;
+    --sanctuary-border: #8b773e;
+    --sanctuary-link: #f9df92;
+    --sanctuary-focus: #ffe294;
+    color-scheme: dark;
+  }
+  :root[data-theme="parchment"] {
+    --sanctuary-canvas: #efe5ce;
+    --sanctuary-canvas-end: #e2d2b1;
+    --sanctuary-surface: #fffaf0;
+    --sanctuary-raised: #f6ecd9;
+    --sanctuary-ink: #17211f;
+    --sanctuary-muted: #47574f;
+    --sanctuary-gold: #90691b;
+    --sanctuary-highlight: #6a4b13;
+    --sanctuary-bronze: #765316;
+    --sanctuary-emerald: #126653;
+    --sanctuary-border: #a17d3c;
+    --sanctuary-link: #714d10;
+    --sanctuary-focus: #705018;
+    color-scheme: light;
+  }
+}

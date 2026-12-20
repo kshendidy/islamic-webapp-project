@@ -1,5 +1,6 @@
 "use client";
 
+import { useAppSetting } from "@/lib/app-settings";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -53,7 +54,7 @@ function getDirection(degrees: number, language: Language) {
 }
 
 export default function QiblaFinder() {
-  const [language, setLanguage] = useState<Language>("ar");
+  const [language, setLanguage] = useAppSetting("language");
   const [position, setPosition] = useState<Position | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState("");

@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import AdhkarReminders from "./adhkar-reminders";
 
 type CategoryId = "morning" | "evening" | "prayer" | "bedtime" | "waking" | "daily";
 
-type Dhikr = {
+export type Dhikr = {
   id: string;
   category: CategoryId;
   title: string;
   text: string;
+  recordedAudio?: string;
   verses?: { number: number; text: string }[];
   transliteration?: string;
   meaning?: string;
@@ -26,7 +28,7 @@ const categories: { id: CategoryId; title: string; description: string; descript
   { id: "daily", title: "أذكار يومية", description: "أذكار المواقف المتكررة في اليوم: الطعام، السفر، المسجد، والشدائد وغيرها.", descriptionEn: "Remembrances for everyday occasions such as eating, travel, the mosque, and hardship." },
 ];
 
-const azkar: Dhikr[] = [
+export const azkar: Dhikr[] = [
   {
     id: "morning-start",
     category: "morning",
@@ -213,6 +215,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "sleep-dua",
+    recordedAudio: "105.mp3",
     category: "bedtime",
     title: "دعاء النوم",
     text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
@@ -233,6 +236,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-leaving-home",
+    recordedAudio: "16.mp3",
     category: "daily",
     title: "الخروج من المنزل",
     text: "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
@@ -260,6 +264,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-eating",
+    recordedAudio: "12.mp3",
     category: "daily",
     title: "قبل الطعام",
     text: "بِسْمِ اللَّهِ",
@@ -288,6 +293,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-new-clothes",
+    recordedAudio: "5.mp3",
     category: "daily",
     title: "عند لبس ثوب جديد",
     text: "الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا الثَّوْبَ وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",
@@ -304,6 +310,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-host",
+    recordedAudio: "182.mp3",
     category: "daily",
     title: "الدعاء لمن أطعمك",
     text: "اللَّهُمَّ بَارِكْ لَهُمْ فِيمَا رَزَقْتَهُمْ، وَاغْفِرْ لَهُمْ وَارْحَمْهُمْ",
@@ -321,6 +328,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-gathering",
+    recordedAudio: "15.mp3",
     category: "daily",
     title: "كفارة المجلس",
     text: "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ",
@@ -421,6 +429,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-creation-refuge",
+    recordedAudio: "216.mp3",
     category: "daily",
     title: "الاستعاذة من شر المخلوقات",
     text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
@@ -438,6 +447,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "prayer-aid",
+    recordedAudio: "59.mp3",
     category: "prayer",
     title: "الاستعانة على الذكر",
     text: "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبَادَتِكَ",
@@ -491,6 +501,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "sleep-refuge",
+    recordedAudio: "104.mp3",
     category: "bedtime",
     title: "الاستعاذة من عذاب يوم البعث",
     text: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
@@ -551,6 +562,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-bathroom-leave",
+    recordedAudio: "11.mp3",
     category: "daily",
     title: "الخروج من الخلاء",
     text: "غُفْرَانَكَ",
@@ -578,6 +590,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-anger",
+    recordedAudio: "193.mp3",
     category: "daily",
     title: "عند الغضب",
     text: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
@@ -603,6 +616,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-calamity",
+    recordedAudio: "154.mp3",
     category: "daily",
     title: "عند المصيبة",
     text: "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرًا مِنْهَا",
@@ -611,6 +625,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-rain",
+    recordedAudio: "172.mp3",
     category: "daily",
     title: "عند نزول المطر",
     text: "اللَّهُمَّ صَيِّبًا نَافِعًا",
@@ -621,6 +636,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-after-rain",
+    recordedAudio: "173.mp3",
     category: "daily",
     title: "بعد نزول المطر",
     text: "مُطِرْنَا بِفَضْلِ اللَّهِ وَرَحْمَتِهِ",
@@ -747,6 +763,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-home-enter",
+    recordedAudio: "12.mp3",
     category: "daily",
     title: "دخول المنزل",
     text: "بِسْمِ اللَّهِ",
@@ -764,6 +781,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-intimacy",
+    recordedAudio: "192.mp3",
     category: "daily",
     title: "قبل المعاشرة الزوجية",
     text: "بِسْمِ اللَّهِ، اللَّهُمَّ جَنِّبْنَا الشَّيْطَانَ، وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا",
@@ -772,6 +790,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-wind",
+    recordedAudio: "167.mp3",
     category: "daily",
     title: "عند هبوب الريح",
     text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا فِيهَا، وَخَيْرَ مَا أُرْسِلَتْ بِهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا فِيهَا، وَشَرِّ مَا أُرْسِلَتْ بِهِ",
@@ -780,6 +799,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-thunder",
+    recordedAudio: "168.mp3",
     category: "daily",
     title: "عند سماع الرعد",
     text: "سُبْحَانَ الَّذِي يُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلَائِكَةُ مِنْ خِيفَتِهِ",
@@ -825,6 +845,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-affliction",
+    recordedAudio: "194.mp3",
     category: "daily",
     title: "عند رؤية مبتلى",
     text: "الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي مِمَّا ابْتَلَاكَ بِهِ، وَفَضَّلَنِي عَلَى كَثِيرٍ مِمَّنْ خَلَقَ تَفْضِيلًا",
@@ -834,6 +855,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-debt",
+    recordedAudio: "136.mp3",
     category: "daily",
     title: "دعاء قضاء الدين",
     text: "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
@@ -955,6 +977,7 @@ const azkar: Dhikr[] = [
   },
   {
     id: "daily-rain-shelter",
+    recordedAudio: "174.mp3",
     category: "daily",
     title: "الاستمطار النافع",
     text: "اللَّهُمَّ حَوَالَيْنَا وَلَا عَلَيْنَا، اللَّهُمَّ عَلَى الْآكَامِ وَالظِّرَابِ، وَبُطُونِ الْأَوْدِيَةِ، وَمَنَابِتِ الشَّجَرِ",
@@ -982,6 +1005,8 @@ const descriptionOccasions: Record<CategoryId, { ar: string; en: string }> = {
   daily: { ar: "في الموقف المذكور في عنوانه", en: "for the occasion named in its title" },
 };
 
+const maleRecordingBaseUrl = "https://raw.githubusercontent.com/rn0x/Adhkar-json/93dc3fc489e4291da8816265920b3cb7e2c3b569/audio";
+
 export default function AzkarLibrary() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | "all">("all");
   const [query, setQuery] = useState("");
@@ -989,9 +1014,15 @@ export default function AzkarLibrary() {
   const [arabicVoices, setArabicVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceUri, setSelectedVoiceUri] = useState("default");
   const [isSpeechSupported, setIsSpeechSupported] = useState(false);
-  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [activePlayback, setActivePlayback] = useState<{ id: string; type: "recorded" | "speech" } | null>(null);
   const [speechError, setSpeechError] = useState("");
   const [speechNotice, setSpeechNotice] = useState("");
+  const recordedAudioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    const recordedAudio = recordedAudioRef.current;
+    return () => recordedAudio?.pause();
+  }, []);
 
   useEffect(() => {
     if (!("speechSynthesis" in window)) {
@@ -1032,8 +1063,42 @@ export default function AzkarLibrary() {
   }, []);
 
   const playDhikr = (dhikr: Dhikr) => {
+    if (activePlayback?.id === dhikr.id) {
+      if (activePlayback.type === "recorded") {
+        recordedAudioRef.current?.pause();
+        if (recordedAudioRef.current) recordedAudioRef.current.currentTime = 0;
+      } else {
+        window.speechSynthesis.cancel();
+      }
+      setActivePlayback(null);
+      return;
+    }
+
+    setSpeechError("");
+
+    if (dhikr.recordedAudio) {
+      window.speechSynthesis.cancel();
+      const audio = recordedAudioRef.current;
+      if (!audio) {
+        setSpeechError("تعذر تشغيل التسجيل الصوتي في هذا المتصفح.");
+        return;
+      }
+
+      audio.pause();
+      audio.currentTime = 0;
+      audio.src = `${maleRecordingBaseUrl}/${dhikr.recordedAudio}`;
+      audio.load();
+      setActivePlayback({ id: dhikr.id, type: "recorded" });
+      void audio.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setActivePlayback((current) => current?.id === dhikr.id ? null : current);
+        setSpeechError("تعذر تشغيل التسجيل الصوتي. تحقق من اتصال الإنترنت وحاول مجددًا.");
+      });
+      return;
+    }
+
     if (!isSpeechSupported) {
-      setSpeechError("القراءة الصوتية غير مدعومة في هذا المتصفح.");
+      setSpeechError("القراءة الآلية غير مدعومة في هذا المتصفح، ولا يتوفر تسجيل لهذا الذكر.");
       return;
     }
 
@@ -1045,28 +1110,22 @@ export default function AzkarLibrary() {
       return;
     }
 
-    if (speakingId === dhikr.id) {
-      window.speechSynthesis.cancel();
-      setSpeakingId(null);
-      return;
-    }
-
+    recordedAudioRef.current?.pause();
     window.speechSynthesis.cancel();
-    setSpeechError("");
     const text = dhikr.verses?.map((verse) => verse.text).join(" ") ?? dhikr.text;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = voice?.lang ?? "ar";
     if (voice) utterance.voice = voice;
-    utterance.onstart = () => setSpeakingId(dhikr.id);
-    utterance.onend = () => setSpeakingId((current) => current === dhikr.id ? null : current);
+    utterance.onstart = () => setActivePlayback({ id: dhikr.id, type: "speech" });
+    utterance.onend = () => setActivePlayback((current) => current?.id === dhikr.id ? null : current);
     utterance.onerror = (event) => {
-      setSpeakingId((current) => current === dhikr.id ? null : current);
+      setActivePlayback((current) => current?.id === dhikr.id ? null : current);
       if (event.error !== "interrupted" && event.error !== "canceled") {
         setSpeechError("تعذرت قراءة الذكر صوتيًا. حاول اختيار صوت آخر.");
       }
     };
 
-    setSpeakingId(dhikr.id);
+    setActivePlayback({ id: dhikr.id, type: "speech" });
     window.speechSynthesis.speak(utterance);
   };
 
@@ -1124,10 +1183,22 @@ export default function AzkarLibrary() {
           </div>
         </header>
 
+        <AdhkarReminders />
+
         <section className="mb-7 rounded-[24px] border border-slate-200 bg-white/85 p-4 shadow-sm backdrop-blur sm:p-5">
+          <audio
+            ref={recordedAudioRef}
+            preload="none"
+            className="sr-only"
+            onEnded={() => setActivePlayback((current) => current?.type === "recorded" ? null : current)}
+            onError={() => {
+              setActivePlayback((current) => current?.type === "recorded" ? null : current);
+              setSpeechError("تعذر تحميل التسجيل الصوتي. تحقق من اتصال الإنترنت وحاول مجددًا.");
+            }}
+          />
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700">
-              <span>الصوت العربي</span>
+              <span>صوت الأذكار غير المسجلة</span>
               <select
                 value={selectedVoiceUri}
                 onChange={(event) => setSelectedVoiceUri(event.target.value)}
@@ -1144,8 +1215,16 @@ export default function AzkarLibrary() {
               </select>
             </label>
             <p className="text-xs leading-6 text-slate-500">
-              قراءة آلية باستخدام أصوات جهازك، وليست تلاوة مسجلة. قد يختلف النطق حسب الصوت المختار.
+              للتسجيلات المطابقة يُستخدم صوت حمد الدريهم، أما بقية الأذكار فتُقرأ آليًا بالصوت المختار من جهازك.
             </p>
+            <a
+              href="https://github.com/rn0x/Adhkar-json"
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs font-medium text-amber-800 underline underline-offset-2"
+            >
+              مصدر التسجيلات الصوتية
+            </a>
             {speechNotice && (
               <p role="status" className="w-full text-sm text-amber-900">{speechNotice}</p>
             )}
@@ -1205,10 +1284,13 @@ export default function AzkarLibrary() {
                   {categoryAzkar.map((dhikr, index) => {
                     const currentCount = counts[dhikr.id] ?? 0;
                     const isComplete = currentCount >= dhikr.count;
+                    const isPlaying = activePlayback?.id === dhikr.id;
+                    const hasRecordedAudio = Boolean(dhikr.recordedAudio);
 
                     return (
                       <article
                         key={dhikr.id}
+                        id={`dhikr-${dhikr.id}`}
                         className="rounded-[24px] border border-amber-900/10 bg-white/90 p-5 shadow-sm shadow-amber-950/5 sm:p-6"
                       >
                         <div className="mb-4 flex items-start justify-between gap-4">
@@ -1262,11 +1344,11 @@ export default function AzkarLibrary() {
                             <button
                               type="button"
                               onClick={() => playDhikr(dhikr)}
-                              disabled={!isSpeechSupported}
-                              aria-label={speakingId === dhikr.id ? `إيقاف قراءة ${dhikr.title}` : `استمع إلى ${dhikr.title}`}
+                              disabled={!hasRecordedAudio && !isSpeechSupported}
+                              aria-label={isPlaying ? `إيقاف قراءة ${dhikr.title}` : `استمع إلى ${dhikr.title}${hasRecordedAudio ? "، تسجيل حمد الدريهم" : "، صوت الجهاز"}`}
                               className="rounded-full border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-bold text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                              {speakingId === dhikr.id ? "إيقاف الصوت ■" : "استمع ▶"}
+                              {isPlaying ? "إيقاف الصوت ■" : hasRecordedAudio ? "استمع · تسجيل" : "استمع · صوت الجهاز"}
                             </button>
                             <button
                               type="button"

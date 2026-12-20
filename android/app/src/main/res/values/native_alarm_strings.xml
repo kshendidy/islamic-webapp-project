@@ -1,0 +1,26 @@
+<resources>
+    <string name="native_title">Quran Explorer</string>
+    <string name="native_description">Open the website below, or enable native prayer alarms to play the full Adhan with the screen locked. Your location is stored on this device for scheduling, using Muslim World League times and the earlier Asr calculation. Update your location after travelling. Disable browser prayer notifications to avoid duplicate alerts. Android battery restrictions or force-stopping the app can prevent alarms.</string>
+    <string name="open_website">Open Quran Explorer</string>
+    <string name="enable_native_alarms">Enable alarms / update location</string>
+    <string name="disable_native_alarms">Disable native alarms</string>
+    <string name="test_native_adhan">Test Adhan</string>
+    <string name="stop_adhan">Stop Adhan</string>
+    <string name="alarms_enabled">Native prayer alarms are enabled.</string>
+    <string name="alarms_disabled">Native prayer alarms are off.</string>
+    <string name="notifications_required">Enable app notifications in Android settings, then return and try again.</string>
+    <string name="exact_alarm_required">Allow alarms and reminders in Android settings, then return and tap enable again.</string>
+    <string name="permission_retry">After granting permission, tap the desired button again.</string>
+    <string name="location_unavailable">Location is unavailable. Enable location services and try again.</string>
+    <string name="location_timeout">Could not determine your current location. Try again outdoors or check location settings.</string>
+    <string name="locating">Getting your current location…</string>
+    <string name="next_alarm">Alarms enabled. Next: %1$s, %2$s at %3$s.</string>
+    <string name="adhan_playing">Adhan is playing</string>
+    <string name="adhan_playing_detail">Use Stop to end playback.</string>
+    <string name="playback_channel">Adhan playback</string>
+    <string name="error_channel">Prayer alarm problems</string>
+    <string name="alarm_error_title">Prayer alarm needs attention</string>
+    <string name="alarm_schedule_error">Could not schedule prayer alarms. Open the app and check location and alarm permissions.</string>
+    <string name="alarm_playback_error">Could not play the Adhan. Open the app and test playback.</string>
+    <string name="alarm_missed">A prayer alarm arrived too late to play the Adhan. Check app battery settings.</string>
+</resources>

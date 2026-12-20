@@ -1,7 +1,12 @@
 "use client";
 
+import { useAppSetting } from "@/lib/app-settings";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
+import {
+  getCachedHadithEdition,
+  HADITH_COLLECTIONS,
+} from "@/lib/offline-hadith";
 
 type Language = "ar" | "en";
 
@@ -47,14 +52,7 @@ type ExplanationState =
       explanationAr: string;
     };
 
-const collections: HadithCollection[] = [
-  { id: "bukhari", nameAr: "صحيح البخاري", nameEn: "Sahih al-Bukhari" },
-  { id: "muslim", nameAr: "صحيح مسلم", nameEn: "Sahih Muslim" },
-  { id: "abudawud", nameAr: "سنن أبي داود", nameEn: "Sunan Abi Dawud" },
-  { id: "tirmidhi", nameAr: "جامع الترمذي", nameEn: "Jami` at-Tirmidhi" },
-  { id: "nasai", nameAr: "سنن النسائي", nameEn: "Sunan an-Nasa'i" },
-  { id: "ibnmajah", nameAr: "سنن ابن ماجه", nameEn: "Sunan Ibn Majah" },
-];
+const collections: HadithCollection[] = HADITH_COLLECTIONS.map((item) => ({ ...item }));
 
 const editionsUrl =
   "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions";
@@ -135,6 +133,13 @@ async function fetchEdition(
   collection: string,
   signal: AbortSignal,
 ): Promise<EditionResponse> {
+  try {
+    const offlineEdition = await getCachedHadithEdition(language, collection);
+    if (offlineEdition) return offlineEdition;
+  } catch (storageError) {
+    console.error("Could not read the offline Hadith edition; trying the network.", storageError);
+  }
+
   const response = await fetch(`${editionsUrl}/${language}-${collection}.json`, {
     signal,
   });
@@ -244,7 +249,7 @@ async function fetchSimpleExplanation(hadith: Hadith) {
 }
 
 export default function HadithLibrary() {
-  const [language, setLanguage] = useState<Language>("ar");
+  const [language, setLanguage] = useAppSetting("language");
   const [selectedCollection, setSelectedCollection] = useState(collections[0].id);
   const [hadiths, setHadiths] = useState<Hadith[]>([]);
   const [query, setQuery] = useState("");
@@ -287,6 +292,18 @@ export default function HadithLibrary() {
 
     return () => controller.abort();
   }, [selectedCollection, retryCount]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedCollection = params.get("collection");
+    const requestedSearch = params.get("search");
+    startTransition(() => {
+      if (collections.some((item) => item.id === requestedCollection)) {
+        setSelectedCollection(requestedCollection ?? collections[0].id);
+      }
+      if (requestedSearch) setQuery(requestedSearch);
+    });
+  }, []);
 
   const filteredHadiths = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();

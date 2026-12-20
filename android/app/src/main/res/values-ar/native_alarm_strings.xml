@@ -1,0 +1,26 @@
+<resources>
+    <string name="native_title">مستكشف القرآن</string>
+    <string name="native_description">افتح الموقع أدناه، أو فعّل تنبيهات الصلاة لتشغيل الأذان كاملاً عند قفل الشاشة. يُحفظ موقعك على هذا الجهاز لجدولة التنبيهات بطريقة رابطة العالم الإسلامي والعصر المبكر. حدّث موقعك بعد السفر. أوقف إشعارات المتصفح لتجنب تكرار التنبيهات. قد تمنع قيود البطارية أو الإيقاف الإجباري تشغيل التنبيهات.</string>
+    <string name="open_website">فتح مستكشف القرآن</string>
+    <string name="enable_native_alarms">تفعيل التنبيهات / تحديث الموقع</string>
+    <string name="disable_native_alarms">إيقاف تنبيهات التطبيق</string>
+    <string name="test_native_adhan">تجربة الأذان</string>
+    <string name="stop_adhan">إيقاف الأذان</string>
+    <string name="alarms_enabled">تنبيهات الصلاة مفعّلة.</string>
+    <string name="alarms_disabled">تنبيهات الصلاة متوقفة.</string>
+    <string name="notifications_required">فعّل إشعارات التطبيق من إعدادات أندرويد، ثم عد وحاول مجدداً.</string>
+    <string name="exact_alarm_required">اسمح بالتنبيهات والتذكيرات في إعدادات أندرويد، ثم عد واضغط تفعيل مجدداً.</string>
+    <string name="permission_retry">بعد منح الإذن، اضغط الزر المطلوب مجدداً.</string>
+    <string name="location_unavailable">الموقع غير متاح. فعّل خدمات الموقع وحاول مجدداً.</string>
+    <string name="location_timeout">تعذر تحديد موقعك الحالي. حاول خارج المبنى أو تحقق من إعدادات الموقع.</string>
+    <string name="locating">جارٍ تحديد موقعك الحالي…</string>
+    <string name="next_alarm">تم تفعيل التنبيهات. التالي: %1$s، %2$s الساعة %3$s.</string>
+    <string name="adhan_playing">الأذان يعمل</string>
+    <string name="adhan_playing_detail">استخدم زر الإيقاف لإنهاء التشغيل.</string>
+    <string name="playback_channel">تشغيل الأذان</string>
+    <string name="error_channel">مشكلات تنبيهات الصلاة</string>
+    <string name="alarm_error_title">تنبيه الصلاة يحتاج إلى انتباهك</string>
+    <string name="alarm_schedule_error">تعذرت جدولة تنبيهات الصلاة. افتح التطبيق وتحقق من أذونات الموقع والتنبيهات.</string>
+    <string name="alarm_playback_error">تعذر تشغيل الأذان. افتح التطبيق وجرب التشغيل.</string>
+    <string name="alarm_missed">وصل تنبيه الصلاة متأخراً جداً لتشغيل الأذان. تحقق من إعدادات بطارية التطبيق.</string>
+</resources>

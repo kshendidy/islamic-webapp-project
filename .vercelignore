@@ -1,4 +1,11 @@
 android/
 .env*
+docs/
+ATHAN_UPDATE.md
+AGENTS.md
+CLAUDE.md
+*.pem
+*.key
+*.tsbuildinfo
 
 # Rebuild trigger

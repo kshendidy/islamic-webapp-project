@@ -9,12 +9,18 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@quran.ws/tajweed": "0.4.0",
+    "@quran.ws/tajweed-react": "0.2.2",
+    "@quran.ws/tajweed-rules": "0.3.0",
     "@upstash/qstash": "^2.12.2",
     "@upstash/redis": "^1.41.0",
+    "adhan": "^4.4.6",
+    "framer-motion": "^15.0.2",
     "next": "16.3.3",
     "qrcode.react": "^4.2.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "tz-lookup": "^6.1.25",
     "web-push": "^4.0.0"
   },
   "devDependencies": {
@@ -22,6 +28,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/tz-lookup": "^6.1.2",
     "@types/web-push": "^3.6.4",
     "eslint": "^9",
     "eslint-config-next": "16.3.3",

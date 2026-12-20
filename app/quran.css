@@ -1,0 +1,67 @@
+@layer quran {
+  .mushaf-page {
+    overflow: visible;
+    border-color: var(--sanctuary-border);
+    color: var(--sanctuary-ink);
+    background:
+      linear-gradient(90deg, #0000000e, transparent 12%, transparent 88%, #00000018),
+      var(--sanctuary-surface);
+    box-shadow: 0 24px 60px #0005, inset 0 0 0 5px var(--sanctuary-surface), inset 0 0 0 7px var(--sanctuary-border), inset 0 0 0 12px var(--sanctuary-surface), inset 0 0 0 13px var(--sanctuary-border);
+  }
+  .mushaf-page::after {
+    inset: 1rem;
+    background: url("/ornaments/rosette.svg") left top / 1.6rem no-repeat, url("/ornaments/rosette.svg") right top / 1.6rem no-repeat, url("/ornaments/rosette.svg") left bottom / 1.6rem no-repeat, url("/ornaments/rosette.svg") right bottom / 1.6rem no-repeat;
+  }
+  .mushaf-page .mushaf-ayah-text, .mushaf-page .mushaf-bismillah-line {
+    color: var(--sanctuary-ink);
+    font-family: "Amiri Quran", var(--font-amiri), "Scheherazade New", serif;
+    line-height: 2.3;
+    letter-spacing: 0;
+  }
+  .mushaf-page .mushaf-page-number { color: var(--sanctuary-ink); border-color: var(--sanctuary-border); background: var(--sanctuary-raised); }
+  .mushaf-page .mushaf-ayah:hover, .mushaf-page .mushaf-ayah[data-active="true"] { background: #d4af371a; }
+  .mushaf-page-horizontal .mushaf-ayah[data-active="true"] { background: #d4af3740; }
+  .mushaf-page .mushaf-word:hover, .mushaf-page .mushaf-word[data-word-active="true"] { color: var(--sanctuary-highlight); text-decoration-color: currentColor; }
+  .mushaf-page .mushaf-ayah-bookmark.is-bookmarked { color: #fff8e9; background: #795121; }
+  .mushaf-inline-number { border-color: var(--sanctuary-border); color: var(--sanctuary-ink); background: var(--sanctuary-raised); }
+  .mushaf-inline-number, .mushaf-verse-number {
+    background-image: url("/ornaments/rosette.svg");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    border-color: transparent;
+  }
+  .mushaf-page-horizontal .mushaf-ayah-text, .mushaf-page-horizontal .mushaf-bismillah-line { line-height: 2.3; }
+  .mushaf-page-horizontal { overflow: visible; }
+  .mushaf-bismillah-line { white-space: normal; }
+  .reader-settings { margin-bottom: 1.5rem; border: 1px solid var(--sanctuary-border); border-radius: 1rem; padding: 1rem; background: var(--sanctuary-surface); color: var(--sanctuary-ink); }
+  .reader-settings summary { cursor: pointer; font-weight: 700; }
+  .reader-settings-content { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding-top: 1rem; }
+  .reader-settings-content label { display: flex; align-items: center; gap: .5rem; }
+  .reader-settings-content select { border: 1px solid var(--sanctuary-border); border-radius: .5rem; padding: .45rem; color: var(--sanctuary-ink); background: var(--sanctuary-raised); }
+  .surah-introduction { padding: 1.25rem 1.5rem; border: 1px solid var(--sanctuary-border); background: var(--sanctuary-surface); color: var(--sanctuary-ink); }
+  .surah-introduction summary { cursor: pointer; font-size: 1.1rem; font-weight: 800; line-height: 1.7; }
+  .surah-introduction-content { padding-top: 1rem; line-height: 1.9; }
+  .surah-introduction-content h2, .surah-introduction-content h3 { margin-top: 1rem; color: var(--sanctuary-highlight); font-size: 1rem; font-weight: 800; }
+  .surah-introduction-content h2:first-child { margin-top: 0; }
+  .surah-introduction-content p { margin-top: .35rem; }
+  .surah-introduction-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+  .surah-introduction-content a { color: var(--sanctuary-link); text-decoration: underline; text-underline-offset: .2em; }
+  .surah-introduction-links a { padding: .3rem .75rem; border: 1px solid var(--sanctuary-border); border-radius: 999px; background: var(--sanctuary-raised); font-size: .9rem; }
+  .surah-introduction-source { font-size: .9rem; }
+  .surah-reader[data-reader-size="large"] { --reader-scale: 1.25; }
+  .surah-reader[data-reader-size="extra-large"] { --reader-scale: 1.5; }
+  .surah-reader[data-reader-size="large"] .mushaf-page:not(.mushaf-page-horizontal) .mushaf-ayah-text,
+  .surah-reader[data-reader-size="extra-large"] .mushaf-page:not(.mushaf-page-horizontal) .mushaf-ayah-text { font-size: calc(clamp(1.7rem, 3.1vw, 2.25rem) * var(--reader-scale)); }
+  .surah-reader[data-reader-size="large"] .mushaf-page-horizontal .mushaf-ayah-text,
+  .surah-reader[data-reader-size="extra-large"] .mushaf-page-horizontal .mushaf-ayah-text,
+  .surah-reader[data-reader-size="large"] .mushaf-page-horizontal .mushaf-bismillah-line,
+  .surah-reader[data-reader-size="extra-large"] .mushaf-page-horizontal .mushaf-bismillah-line { font-size: calc(clamp(1rem, 4vw, 1.35rem) * var(--reader-scale)); }
+  @media (max-width: 640px) {
+    .surah-reader[data-reader-size="large"] .mushaf-page:not(.mushaf-page-horizontal) .mushaf-ayah-text,
+    .surah-reader[data-reader-size="extra-large"] .mushaf-page:not(.mushaf-page-horizontal) .mushaf-ayah-text { font-size: calc(clamp(1.25rem, 5.6vw, 1.35rem) * var(--reader-scale)); }
+  }
+  .surah-reader[data-reader-contrast="true"] .mushaf-page { --sanctuary-surface: #000; --sanctuary-raised: #181818; --sanctuary-ink: #fff; --sanctuary-border: #ffea85; --sanctuary-highlight: #ffea85; }
+  .surah-reader[data-reader-focus="true"] > div > .reader-panel { display: none; }
+  body:has(.surah-reader[data-reader-focus="true"]) .site-header-inner,
+  body:has(.surah-reader[data-reader-focus="true"]) .site-footer { display: none; }
+}

@@ -1,0 +1,58 @@
+@layer components {
+  .page { min-height: 100vh; color: var(--sanctuary-ink); background: var(--sanctuary-canvas); }
+  .container { max-width: 1180px; margin: auto; padding: 28px 20px 80px; }
+  .breadcrumb { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 20px; color: var(--sanctuary-muted); }
+  .breadcrumb a, .journeyIntro a, .references a { color: var(--sanctuary-link); text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+  .hero { position: relative; overflow: hidden; padding: clamp(30px, 5vw, 60px); border: 1px solid #a48a49; border-radius: 48% 48% 24px 24px / 18% 18% 24px 24px; color: #fff9ec; background: radial-gradient(ellipse at 50% 0, #385b45, transparent 70%), linear-gradient(140deg, #123733, #071f22); }
+  .heroMark { position: absolute; inset-inline-end: 8%; top: -50px; color: #e6c876; opacity: .14; font-size: clamp(12rem, 24vw, 19rem); line-height: 1; pointer-events: none; }
+  .eyebrow { color: var(--sanctuary-link); font-size: .85rem; font-weight: 800; letter-spacing: .04em; }
+  .hero .eyebrow { color: #f2d794; }
+  .hero h1 { position: relative; margin: .5rem 0 1rem; color: #fff9ec; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.4; font-weight: 900; }
+  .hero > p:last-child { position: relative; max-width: 45rem; line-height: 1.9; color: #e9e9dc; }
+  .disclaimer { margin: 20px 0; padding: 18px 22px; border: 1px solid var(--sanctuary-border); border-inline-start: 4px solid var(--sanctuary-gold); border-radius: 14px; background: var(--sanctuary-surface); line-height: 1.9; }
+  .disclaimer p { color: var(--sanctuary-muted); }
+  .explorer { padding: clamp(20px, 3vw, 36px); border: 1px solid var(--sanctuary-border); border-radius: 24px; background: var(--sanctuary-surface); }
+  .sectionTitle { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .sectionTitle > span { color: var(--sanctuary-gold); font-size: 2rem; }
+  .sectionTitle h2, .journeyIntro h3, .detail h3 { font-weight: 900; line-height: 1.5; color: var(--sanctuary-ink); }
+  .sectionTitle h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+  .storyChoices { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+  .storyChoice, .controls button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--sanctuary-border); border-radius: 999px; background: var(--sanctuary-raised); color: var(--sanctuary-ink); font-weight: 700; cursor: pointer; }
+  .storyChoice[aria-pressed="true"], .controls button:not(:disabled):hover { background: #e6c46c; color: #17211f; border-color: #b8943d; }
+  .controls button:disabled { opacity: .5; cursor: not-allowed; }
+  .journeyIntro { margin-bottom: 20px; line-height: 1.9; }
+  .journeyIntro h3, .detail h3 { font-size: 1.4rem; }
+  .journeyIntro p { color: var(--sanctuary-muted); }
+  .mapLayout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(230px, .75fr); gap: 20px; align-items: start; }
+  .map { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 10 / 7; border: 1px solid #a99660; border-radius: 18px; background: #09272c; direction: ltr; }
+  .mapArtwork { display: block; width: 100%; height: 100%; }
+  .region { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 60px; min-height: 48px; padding: 0; transform: translate(-50%, -50%); border: 0; color: #fff9ea; background: transparent; cursor: pointer; }
+  .regionDot { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid #ffe4a3; border-radius: 50%; color: #ffe4a3; background: #123d36; box-shadow: 0 0 0 9px rgb(232 206 138 / .2); font-size: .95rem; }
+  .region[aria-pressed="true"] .regionDot { color: #15291f; background: #f7d67e; box-shadow: 0 0 0 10px rgb(247 214 126 / .3), 0 0 20px rgb(247 214 126 / .5); }
+  .regionLabel { padding: 1px 5px; border-radius: 5px; color: #fff9ea; background: #102b28; font-size: .72rem; font-weight: 800; white-space: nowrap; line-height: 1.5; }
+  .mapCaption { margin: 10px 0; color: var(--sanctuary-muted); font-size: .82rem; line-height: 1.7; }
+  .unmapped { padding: 10px 14px; border: 1px dashed var(--sanctuary-border); border-radius: 12px; color: var(--sanctuary-ink); line-height: 1.8; }
+  .stops { min-width: 0; padding: 16px; border: 1px solid var(--sanctuary-border); border-radius: 18px; background: var(--sanctuary-raised); }
+  .stops h4 { margin-bottom: 12px; font-weight: 800; }
+  .stops ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .stopButton { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--sanctuary-ink); text-align: start; font-weight: 700; cursor: pointer; }
+  .stopButton:hover, .stopButton[aria-current="step"] { border-color: var(--sanctuary-border); background: var(--sanctuary-surface); }
+  .stopButton small { display: block; color: var(--sanctuary-muted); font-size: .76rem; font-weight: 400; line-height: 1.7; }
+  .stopNumber { display: grid; flex: 0 0 32px; height: 32px; place-items: center; border: 1px solid var(--sanctuary-border); border-radius: 50%; color: var(--sanctuary-ink); }
+  .stopButton[aria-current="step"] .stopNumber { color: #17211f; background: #e6c46c; }
+  .detail { margin-top: 20px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--sanctuary-border); border-radius: 18px; background: var(--sanctuary-raised); line-height: 1.9; }
+  .detail > p:not(.eyebrow) { margin-top: .5rem; }
+  .caveat { margin-top: 16px; padding: 12px 16px; border-inline-start: 3px solid var(--sanctuary-gold); background: var(--sanctuary-surface); }
+  .caveat p { color: var(--sanctuary-muted); }
+  .references { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .page :is(button, a):focus-visible { outline: 3px solid var(--sanctuary-focus); outline-offset: 3px; }
+  @media (max-width: 720px) {
+    .container { padding: 20px 14px 60px; }
+    .hero { border-radius: 24px; }
+    .mapLayout { grid-template-columns: 1fr; }
+    .region { min-width: 48px; }
+    .regionDot { width: 28px; height: 28px; }
+    .regionLabel { font-size: .65rem; }
+  }
+}

@@ -1,10 +1,12 @@
 "use client";
 
+import { useAppSetting } from "@/lib/app-settings";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getStoryVideoSearchUrl, quranStories } from "../stories";
 import { quranStoryNarratives } from "../narratives";
+import { storyJourneys } from "../journeys/journey-data";
 
 type Language = "ar" | "en";
 
@@ -52,7 +54,7 @@ function StoryDetail({
   story: (typeof quranStories)[number];
   narrative: (typeof quranStoryNarratives)[string];
 }) {
-  const [language, setLanguage] = useState<Language>("ar");
+  const [language, setLanguage] = useAppSetting("language");
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceUri, setSelectedVoiceUri] = useState("default");
   const [isSpeechSupported, setIsSpeechSupported] = useState(false);
@@ -193,6 +195,15 @@ function StoryDetail({
               : "An expanded, child-friendly retelling based on the Quran, supplemented by authenticated hadith and reliable tafsir."}
           </p>
         </header>
+
+        {storyJourneys.some((journey) => journey.id === story.id) && (
+          <Link
+            href={`/quran-stories/journeys#${story.id}`}
+            className="mb-6 inline-flex min-h-11 items-center rounded-full border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-bold text-amber-900 transition hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+          >
+            {isArabic ? "✦ استكشف محطات القصة على الخريطة" : "✦ Explore the story map"}
+          </Link>
+        )}
 
         <section className="mb-6 rounded-[24px] border border-amber-200 bg-white/90 p-5 shadow-sm sm:p-6">
           <h2 className="text-lg font-black text-amber-950">

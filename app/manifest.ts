@@ -2,18 +2,24 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "مستكشف القرآن ومواقيت الصلاة",
-    short_name: "مواقيت الصلاة",
-    description: "مواقيت الصلاة وتنبيهاتها حسب موقعك.",
-    start_url: "/prayer-times",
+    name: "مستكشف القرآن",
+    short_name: "مستكشف القرآن",
+    description: "اقرأ القرآن الكريم واستكشف السور والأذكار ومواقيت الصلاة.",
+    start_url: "/",
+    scope: "/",
     display: "standalone",
-    background_color: "#fffbeb",
-    theme_color: "#78350f",
+    background_color: "#38281b",
+    theme_color: "#432d1c",
     icons: [
       {
-        src: "/favicon.ico",
-        sizes: "256x256",
-        type: "image/x-icon",
+        src: "/icons/quran-app-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        src: "/icons/quran-app-512.png",
+        sizes: "512x512",
+        type: "image/png",
       },
     ],
   };

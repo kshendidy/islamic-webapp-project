@@ -87,6 +87,7 @@ export default function PrayerAlertControls({
   const [audioError, setAudioError] = useState("");
   const [audioMessage, setAudioMessage] = useState("");
   const [alertPrayer, setAlertPrayer] = useState<PrayerName | null>(null);
+  const [showPrayerPopup, setShowPrayerPopup] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const lastCheckRef = useRef<{ date: string; minutes: number; checkedAt: number } | null>(null);
 
@@ -203,6 +204,19 @@ export default function PrayerAlertControls({
       navigator.serviceWorker
         .getRegistration("/")
         .then((registration) => registration?.pushManager.getSubscription() ?? null)
+        .then(async (existing) => {
+          if (!existing) return null;
+          const response = await fetch("/api/prayer-alerts/subscriptions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "status", endpoint: existing.endpoint }),
+          });
+          const result: unknown = await response.json();
+          if (!response.ok || typeof result !== "object" || result === null || !("enabled" in result) || typeof result.enabled !== "boolean") {
+            throw new Error("Could not check the prayer notification subscription.");
+          }
+          return result.enabled ? existing : null;
+        })
         .then((existing) => {
           if (active) setSubscription(existing);
         })
@@ -283,6 +297,8 @@ export default function PrayerAlertControls({
       if (!audio) return;
       audio.currentTime = 0;
       setAlertPrayer(prayer);
+      setShowPrayerPopup(true);
+      setAudioError("");
       setAudioMessage(isArabic ? "حان الآن وقت صلاة" : "It is now time for");
       void audio.play().catch((error: unknown) => {
         console.error("Adhan audio playback was blocked.", error);
@@ -422,7 +438,9 @@ export default function PrayerAlertControls({
               : "Could not remove the saved notifications.";
         throw new Error(message);
       }
-      await subscription.unsubscribe();
+      if (!(typeof result === "object" && result !== null && "subscriptionInUse" in result && result.subscriptionInUse === true)) {
+        await subscription.unsubscribe();
+      }
       setSubscription(null);
       setSyncedSignature("");
       setHasLocationConsent(false);
@@ -451,6 +469,7 @@ export default function PrayerAlertControls({
       setAudioPlaying(false);
       setAudioMessage("");
       setAlertPrayer(null);
+      setShowPrayerPopup(false);
       return;
     }
 
@@ -485,9 +504,29 @@ export default function PrayerAlertControls({
       </h2>
       <p className="mt-2 text-sm leading-7 text-slate-600">
         {isArabic
-          ? "تصل إشعارات المتصفح حتى عند إغلاق الصفحة. صوت الأذان يعمل فقط ما دامت الصفحة مفتوحة، ويحتاج إلى تفعيل يدوي."
-          : "Browser notifications can arrive when the page is closed. Adhan audio plays only while this page is open and must be enabled manually."}
+          ? "فعّل إشعارات المتصفح والتنبيه مع الأذان كلًا على حدة. تصل إشعارات المتصفح حتى عند إغلاق الصفحة، ويظهر التنبيه داخل هذه الصفحة مع الأذان ما دامت مفتوحة."
+          : "Enable browser notifications and the Adhan alert separately. Browser notifications can arrive when the page is closed; the in-page alert appears with the Adhan while this page remains open."}
       </p>
+
+      {showPrayerPopup && alertPrayer && (
+        <aside className="prayer-time-popup" dir={isArabic ? "rtl" : "ltr"} lang={language}>
+          <div role="alert">
+            <p className="prayer-time-popup-eyebrow">{isArabic ? "حان وقت الصلاة" : "Prayer time"}</p>
+            <h2>{isArabic ? `صلاة ${prayerLabels[alertPrayer].ar}` : `${prayerLabels[alertPrayer].en} prayer`}</h2>
+            <p>{audioError || (isArabic ? "حان الآن وقت الصلاة." : "It is now time for prayer.")}</p>
+          </div>
+          <div className="prayer-time-popup-actions">
+            {audioPlaying && (
+              <button type="button" onClick={() => audioRef.current?.pause()}>
+                {isArabic ? "إيقاف الصوت" : "Stop sound"}
+              </button>
+            )}
+            <button type="button" onClick={() => setShowPrayerPopup(false)}>
+              {isArabic ? "إغلاق" : "Dismiss"}
+            </button>
+          </div>
+        </aside>
+      )}
 
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-4">

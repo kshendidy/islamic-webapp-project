@@ -1,13 +1,15 @@
 "use client";
 
+import { useAppSetting } from "@/lib/app-settings";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { getStoryVideoSearchUrl, quranStories } from "./stories";
+import { storyJourneys } from "./journeys/journey-data";
 
 type Language = "ar" | "en";
 
 export default function QuranStoriesLibrary() {
-  const [language, setLanguage] = useState<Language>("ar");
+  const [language, setLanguage] = useAppSetting("language");
   const [search, setSearch] = useState("");
   const isArabic = language === "ar";
 
@@ -60,6 +62,12 @@ export default function QuranStoriesLibrary() {
               : "Child-friendly summaries of Quranic stories, with Quran references and a lesson from each. Video search links request no depiction of prophets and light-only imagery."}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link
+              href="/quran-stories/journeys"
+              className="inline-flex min-h-11 items-center rounded-full border border-amber-200 bg-amber-100 px-5 py-2 text-sm font-bold text-amber-950 transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-100"
+            >
+              {isArabic ? "✦ استكشف خرائط القصص" : "✦ Explore story maps"}
+            </Link>
             <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm">
               {isArabic ? `${quranStories.length} قصة` : `${quranStories.length} stories`}
             </span>
@@ -130,6 +138,14 @@ export default function QuranStoriesLibrary() {
                     >
                       {isArabic ? "اقرأ القصة كاملة" : "Read the full story"}
                     </Link>
+                    {storyJourneys.some((journey) => journey.id === story.id) && (
+                      <Link
+                        href={`/quran-stories/journeys#${story.id}`}
+                        className="inline-flex rounded-full border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-bold text-amber-900 transition hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+                      >
+                        {isArabic ? "استكشف الخريطة ✦" : "Explore the map ✦"}
+                      </Link>
+                    )}
                     <a
                       href={videoUrl}
                       target="_blank"

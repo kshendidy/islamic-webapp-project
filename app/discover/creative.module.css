@@ -1,0 +1,31 @@
+@layer components {
+  .intro { color: var(--sanctuary-muted); line-height: 1.9; margin: 0 0 1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin: 18px 0; }
+  .card { min-width: 0; padding: 18px; border: 1px solid var(--sanctuary-border); border-radius: 18px; background: var(--sanctuary-raised); color: var(--sanctuary-ink); line-height: 1.8; }
+  .card h3 { font-weight: 800; font-size: 1.1rem; margin-bottom: .5rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: 1rem 0; }
+  .field { display: grid; gap: .4rem; font-weight: 700; }
+  .field input, .field select, .button { min-height: 44px; border: 1px solid var(--sanctuary-border); border-radius: 12px; background: var(--sanctuary-surface); color: var(--sanctuary-ink); padding: .5rem .85rem; }
+  .field input { width: 7rem; }
+  .button { cursor: pointer; font-weight: 700; }
+  .button:hover, .button[aria-pressed="true"] { border-color: var(--sanctuary-highlight); background: var(--sanctuary-raised); }
+  .button:disabled { opacity: .55; cursor: not-allowed; }
+  .controls :is(button, input, select):focus-visible, .card :is(button, a):focus-visible, .verse :global(.tajweed-span):focus-visible { outline: 3px solid var(--sanctuary-focus); outline-offset: 3px; }
+  .verse { margin: 1rem 0; font-family: var(--font-amiri), serif; font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 2.5; text-align: center; overflow-wrap: anywhere; }
+  .verse :global(.tajweed-span) { cursor: pointer; text-decoration: underline dotted; text-underline-offset: .22em; }
+  .legend { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: 1rem 0; }
+  .legend span { display: inline-flex; gap: .4rem; align-items: center; }
+  .swatch { width: .9rem; height: .9rem; border-radius: 50%; border: 1px solid currentColor; }
+  .notice { margin: .8rem 0; padding: .8rem; border-inline-start: 3px solid var(--sanctuary-gold); background: var(--sanctuary-raised); line-height: 1.8; }
+  .error { margin: .8rem 0; padding: .8rem; color: #7c1717; background: #fff0ed; border-radius: 10px; }
+  .audio { display: block; width: min(100%, 32rem); margin: 1rem 0; }
+  .plant { display: block; font-size: 3.2rem; text-align: center; line-height: 1.4; }
+  .plantWord { text-align: center; font-family: var(--font-amiri), serif; font-size: 1.7rem; line-height: 2; }
+  .card a, .notice a, .intro a, .source { color: var(--sanctuary-link); text-decoration: underline; text-underline-offset: 3px; }
+  .timeline { list-style: none; padding: 0; margin: 1rem 0; border-inline-start: 2px solid var(--sanctuary-border); }
+  .timeline li { position: relative; margin: 0 1.4rem 1rem; }
+  .timeline li::before { content: "✦"; position: absolute; inset-inline-start: -2.05rem; top: .8rem; color: var(--sanctuary-gold); }
+  .timeline time { color: var(--sanctuary-link); font-weight: 800; }
+  .preview { width: min(100%, 32rem); height: auto; display: block; border-radius: 12px; margin: 1rem 0; }
+  .translation { line-height: 1.9; }
+}

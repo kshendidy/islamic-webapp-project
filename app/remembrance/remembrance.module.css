@@ -1,0 +1,105 @@
+@layer theme, base, legacy, tokens, surfaces, controls, quran, motion, components, utilities;
+@layer legacy {
+.page {
+  min-height: 100vh;
+  color: #f8f1df;
+  background: linear-gradient(160deg, #10243b, #071522);
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 20px 72px;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 290px;
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(208, 170, 91, .36);
+  border-radius: 30px;
+  padding: clamp(30px, 6vw, 64px);
+  background: radial-gradient(circle at 85% 20%, rgba(196, 151, 70, .2), transparent 40%), linear-gradient(135deg, #183653, #0c2036 65%, #102d43);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .2);
+}
+
+.heroContent { position: relative; z-index: 1; max-width: 640px; }
+.eyebrow { color: #d7b76f; font-size: .82rem; font-weight: 700; letter-spacing: .12em; }
+.hero h2 { margin: 12px 0; color: #fff8e9; font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; line-height: 1.3; }
+.heroContent > p:not(.eyebrow) { max-width: 540px; color: #d5d9d4; font-size: 1.05rem; line-height: 2; }
+.heroLink, .actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 23px;
+  border: 1px solid rgba(220, 184, 110, .55);
+  border-radius: 999px;
+  padding: 11px 20px;
+  color: #ffe4a3;
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.heroLink:hover, .actions a:hover { background: rgba(215, 183, 111, .14); }
+.heroOrnament { position: absolute; inset-inline-end: 6%; bottom: -34px; width: clamp(130px, 25vw, 235px); color: #d9b670; opacity: .36; }
+.heroOrnament svg { display: block; width: 100%; stroke: currentColor; stroke-width: 1.4; }
+.dedication {
+  position: relative;
+  overflow: hidden;
+  margin-top: 25px;
+  border: 1px solid rgba(207, 173, 101, .34);
+  border-radius: 30px;
+  padding: clamp(30px, 6vw, 64px);
+  background: radial-gradient(circle at 50% 0, rgba(214, 176, 97, .11), transparent 35%), linear-gradient(155deg, rgba(22, 46, 70, .98), rgba(11, 29, 47, .98));
+  text-align: center;
+  box-shadow: 0 18px 48px rgba(1, 8, 16, .2);
+}
+.dedication::before { content: ""; position: absolute; inset: 12px; border: 1px solid rgba(207, 173, 101, .15); border-radius: 21px; pointer-events: none; }
+.motif { display: block; margin-bottom: 12px; color: #d7b76f; font-size: 1.4rem; }
+.dedication h3, .sectionHeading h3 { margin: 10px 0; color: #fff8e9; font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; }
+.dedicationText { max-width: 780px; margin: 24px auto 0; color: #f8f0db; font-family: var(--font-amiri), serif; font-size: clamp(1.3rem, 2.5vw, 1.7rem); line-height: 2.2; }
+.dedicationText p + p { margin-top: 20px; }
+.dedicationText .bismillah { color: #f1d495; font-size: 1.35em; }
+.dedicationTranslation { max-width: 720px; margin: 30px auto 0; border-top: 1px solid rgba(207, 173, 101, .24); padding-top: 20px; color: #c9d1d1; font-size: .95rem; line-height: 1.9; }
+.dedicationTranslation p + p { margin-top: 12px; }
+.prayers { padding-top: 64px; scroll-margin-top: 24px; }
+.sectionHeading { max-width: 680px; margin-bottom: 25px; }
+.sectionHeading > p:last-child { color: #c4cfce; line-height: 1.9; }
+.prayerGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.prayerCard { display: flex; flex-direction: column; min-width: 0; border: 1px solid rgba(207, 173, 101, .28); border-radius: 24px; padding: 24px; background: linear-gradient(155deg, rgba(26, 53, 78, .96), rgba(12, 31, 49, .96)); }
+.cardTop { display: flex; justify-content: space-between; color: #c9a65f; font-size: 1.3rem; }
+.cardNumber { font-size: .8rem; letter-spacing: .12em; }
+.prayerCard h4 { margin-top: 16px; color: #f3d9a3; font-size: 1.05rem; font-weight: 700; }
+.arabicPrayer { flex-grow: 1; margin: 18px 0; color: #fff8e8; font-family: var(--font-amiri), serif; font-size: 1.4rem; line-height: 2; text-align: right; }
+.prayerTranslation { margin-bottom: 20px; color: #cbd4d2; font-size: .9rem; line-height: 1.8; }
+.source { align-self: flex-start; color: #e8c77e; font-size: .85rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.closing { margin-top: 24px; border: 1px solid rgba(207, 173, 101, .26); border-radius: 24px; padding: 30px; background: rgba(18, 42, 62, .8); text-align: center; }
+.closing > p:first-child { color: #f5e1b5; font-family: var(--font-amiri), serif; font-size: clamp(1.3rem, 2.6vw, 1.7rem); line-height: 2; }
+.closingTranslation { max-width: 620px; margin: 10px auto 0; color: #cbd4d2; font-size: .9rem; line-height: 1.8; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.heroLink:focus-visible, .actions a:focus-visible, .source:focus-visible { outline: 3px solid #f4d18a; outline-offset: 4px; }
+@media (max-width: 760px) {
+  .prayerGrid { grid-template-columns: 1fr; }
+  .heroOrnament { opacity: .17; }
+  .prayers { padding-top: 48px; }
+}
+@media (max-width: 480px) {
+  .container { padding: 24px 14px 48px; }
+  .hero { min-height: 260px; }
+  .dedication { padding-inline: 25px; }
+}
+}
+@layer surfaces {
+  .page { color: var(--sanctuary-ink); background: transparent; }
+  .hero { border-radius: 48% 48% 24px 24px / 18% 18% 24px 24px; background: radial-gradient(ellipse at 50% 0, #385b45, transparent 70%), linear-gradient(140deg, #123733, #071f22); }
+  .dedication, .prayerCard, .closing { color: var(--sanctuary-ink); border-color: var(--sanctuary-border); background: var(--sanctuary-surface); }
+  .dedication { box-shadow: inset 0 0 0 5px var(--sanctuary-surface), inset 0 0 0 6px var(--sanctuary-border), 0 18px 48px #0003; }
+  .dedication::before { border-color: var(--sanctuary-border); }
+  .dedication h3, .sectionHeading h3, .dedicationText, .arabicPrayer, .prayerCard h4, .closing > p:first-child { color: var(--sanctuary-ink); }
+  .dedicationText .bismillah, .motif, .cardTop, .source { color: var(--sanctuary-link); }
+  .dedicationTranslation, .sectionHeading > p:last-child, .prayerTranslation, .closingTranslation { color: var(--sanctuary-muted); }
+  .prayers .eyebrow, .dedication .eyebrow { color: var(--sanctuary-link); }
+  .actions a { color: var(--sanctuary-link); border-color: var(--sanctuary-border); }
+}

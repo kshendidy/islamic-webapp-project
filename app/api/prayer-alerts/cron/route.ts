@@ -1,5 +1,6 @@
 import { Receiver } from "@upstash/qstash";
 import { PrayerAlertError, processPrayerAlertQueue } from "@/lib/prayer-alerts";
+import { processAdhkarAlertQueue } from "@/lib/adhkar-alerts";
 
 export const runtime = "nodejs";
 
@@ -41,7 +42,8 @@ export async function POST(request: Request) {
       return Response.json({ error: "Unauthorized." }, { status: 401 });
     }
 
-    return Response.json(await processPrayerAlertQueue());
+    const [prayers, adhkar] = await Promise.all([processPrayerAlertQueue(), processAdhkarAlertQueue()]);
+    return Response.json({ ...prayers, adhkar });
   } catch (error) {
     if (error instanceof PrayerAlertError) {
       return Response.json({ error: error.message }, { status: error.status });

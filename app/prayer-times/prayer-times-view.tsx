@@ -1,10 +1,12 @@
 "use client";
 
+import { useAppSetting } from "@/lib/app-settings";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from "adhan";
+import tzLookup from "tz-lookup";
 import PrayerAlertControls from "./prayer-alert-controls";
 
-type Language = "ar" | "en";
 type PrayerKey = "Fajr" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
 type LocationError = "denied" | "unavailable" | "timeout" | "unsupported";
 
@@ -32,6 +34,7 @@ type PrayerDay = {
     method: {
       name: string;
     };
+    offline?: boolean;
   };
 };
 
@@ -51,12 +54,13 @@ const prayerLabels: Record<PrayerKey, { ar: string; en: string }> = {
 };
 
 const calculationMethods = [
-  { id: 3, ar: "رابطة العالم الإسلامي", en: "Muslim World League" },
-  { id: 4, ar: "أم القرى - مكة المكرمة", en: "Umm al-Qura, Makkah" },
-  { id: 5, ar: "الهيئة المصرية العامة للمساحة", en: "Egyptian General Authority" },
-  { id: 2, ar: "الجمعية الإسلامية لأمريكا الشمالية", en: "ISNA" },
-  { id: 1, ar: "جامعة العلوم الإسلامية - كراتشي", en: "University of Islamic Sciences, Karachi" },
+  { id: 3, ar: "رابطة العالم الإسلامي", en: "Muslim World League", parameters: CalculationMethod.MuslimWorldLeague },
+  { id: 4, ar: "أم القرى - مكة المكرمة", en: "Umm al-Qura, Makkah", parameters: CalculationMethod.UmmAlQura },
+  { id: 5, ar: "الهيئة المصرية العامة للمساحة", en: "Egyptian General Authority", parameters: CalculationMethod.Egyptian },
+  { id: 2, ar: "الجمعية الإسلامية لأمريكا الشمالية", en: "ISNA", parameters: CalculationMethod.NorthAmerica },
+  { id: 1, ar: "جامعة العلوم الإسلامية - كراتشي", en: "University of Islamic Sciences, Karachi", parameters: CalculationMethod.Karachi },
 ];
+const CACHED_POSITION_KEY = "prayer-times-offline-position";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -86,6 +90,133 @@ function formatApiDate(date: Date) {
   const day = String(date.getDate()).padStart(2, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
   return `${day}-${month}-${date.getFullYear()}`;
+}
+
+function getHijriDate(date: Date, timeZone: string, locale: string) {
+  const dateFormatter = new Intl.DateTimeFormat(
+    `${locale}-u-ca-islamic-umalqura-nu-latn`,
+    {
+      timeZone,
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    },
+  );
+  const parts = dateFormatter.formatToParts(date);
+  const day = parts.find((part) => part.type === "day")?.value ?? "";
+  const year = parts.find((part) => part.type === "year")?.value ?? "";
+  const monthNumber = new Intl.DateTimeFormat(
+    "en-u-ca-islamic-umalqura-nu-latn",
+    { timeZone, month: "2-digit" },
+  )
+    .formatToParts(date)
+    .find((part) => part.type === "month")?.value ?? "";
+  const monthEn = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+    timeZone,
+    month: "long",
+  }).format(date);
+  const monthAr = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
+    timeZone,
+    month: "long",
+  }).format(date);
+
+  return {
+    date: `${day}-${monthNumber}-${year}`,
+    year,
+    month: { en: monthEn, ar: monthAr },
+  };
+}
+
+function calculatePrayerDay(
+  position: Position,
+  date: string,
+  method: number,
+  madhab: number,
+): PrayerDay {
+  const [dayPart, monthPart, yearPart] = date.split("-");
+  const day = Number(dayPart);
+  const month = Number(monthPart);
+  const year = Number(yearPart);
+  if (
+    !Number.isInteger(day) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(year)
+  ) {
+    throw new Error("The requested prayer date was invalid.");
+  }
+
+  const prayerDate = new Date(year, month - 1, day, 12);
+  const timeZone = tzLookup(position.latitude, position.longitude);
+  const selectedMethod = calculationMethods.find((item) => item.id === method);
+  if (!selectedMethod || (madhab !== 0 && madhab !== 1)) {
+    throw new Error("The requested prayer calculation method was invalid.");
+  }
+  const params = selectedMethod.parameters();
+  params.madhab = madhab === 1 ? Madhab.Hanafi : Madhab.Shafi;
+  const times = new PrayerTimes(
+    new Coordinates(position.latitude, position.longitude),
+    prayerDate,
+    params,
+  );
+  const formatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const hijri = getHijriDate(prayerDate, timeZone, "en");
+  const readable = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(prayerDate);
+
+  return {
+    timings: {
+      Fajr: formatter.format(times.fajr),
+      Dhuhr: formatter.format(times.dhuhr),
+      Asr: formatter.format(times.asr),
+      Maghrib: formatter.format(times.maghrib),
+      Isha: formatter.format(times.isha),
+    },
+    date: {
+      readable,
+      hijri,
+    },
+    meta: {
+      timezone: timeZone,
+      method: { name: `${selectedMethod.en} (offline calculation)` },
+      offline: true,
+    },
+  };
+}
+
+function readCachedPosition(): Position | null {
+  try {
+    const stored = localStorage.getItem(CACHED_POSITION_KEY);
+    if (!stored) return null;
+    const value: unknown = JSON.parse(stored);
+    if (
+      !isRecord(value) ||
+      typeof value.latitude !== "number" ||
+      typeof value.longitude !== "number" ||
+      value.latitude < -90 ||
+      value.latitude > 90 ||
+      value.longitude < -180 ||
+      value.longitude > 180
+    ) {
+      return null;
+    }
+    return {
+      latitude: value.latitude,
+      longitude: value.longitude,
+      accuracy: 1000,
+    };
+  } catch (error) {
+    console.error("Could not read the saved prayer-time location.", error);
+    return null;
+  }
 }
 
 function getMinutes(time: string) {
@@ -129,20 +260,26 @@ async function fetchPrayerDay(
   url.searchParams.set("method", String(method));
   url.searchParams.set("school", String(madhab));
 
-  const response = await fetch(url, { signal });
-  if (!response.ok) {
-    throw new Error(`Prayer times returned ${response.status}.`);
-  }
+  try {
+    const response = await fetch(url, { signal });
+    if (!response.ok) {
+      throw new Error(`Prayer times returned ${response.status}.`);
+    }
 
-  const data: unknown = await response.json();
-  if (!isPrayerApiResponse(data)) {
-    throw new Error("Prayer times response had an unexpected format.");
+    const data: unknown = await response.json();
+    if (!isPrayerApiResponse(data)) {
+      throw new Error("Prayer times response had an unexpected format.");
+    }
+    return data.data;
+  } catch (error) {
+    if (signal.aborted) throw error;
+    console.error("AlAdhan is unavailable; calculating prayer times on this device.", error);
+    return calculatePrayerDay(position, date, method, madhab);
   }
-  return data.data;
 }
 
 export default function PrayerTimesView() {
-  const [language, setLanguage] = useState<Language>("ar");
+  const [language, setLanguage] = useAppSetting("language");
   const [position, setPosition] = useState<Position | null>(null);
   const [locationError, setLocationError] = useState<LocationError | null>(null);
   const [isLocating, setIsLocating] = useState(false);
@@ -157,19 +294,30 @@ export default function PrayerTimesView() {
   const [prayerErrorKey, setPrayerErrorKey] = useState("");
   const isArabic = language === "ar";
   const locale = isArabic ? "ar-EG" : "en-US";
-  const selectedMethod =
-    calculationMethods.find((item) => item.id === method) ?? calculationMethods[0];
+  const selectedMethod = calculationMethods.find((item) => item.id === method) ?? calculationMethods[0];
   const apiDate = formatApiDate(now);
   const requestKey = position
     ? `${position.latitude},${position.longitude}:${method}:${madhab}:${apiDate}:${retryCount}`
     : "";
 
   const handleLocationSuccess = useCallback((result: GeolocationPosition) => {
-    setPosition({
+    const nextPosition = {
       latitude: result.coords.latitude,
       longitude: result.coords.longitude,
       accuracy: result.coords.accuracy,
-    });
+    };
+    setPosition(nextPosition);
+    try {
+      localStorage.setItem(
+        CACHED_POSITION_KEY,
+        JSON.stringify({
+          latitude: Number(nextPosition.latitude.toFixed(3)),
+          longitude: Number(nextPosition.longitude.toFixed(3)),
+        }),
+      );
+    } catch (error) {
+      console.error("Could not save the prayer-time location for offline use.", error);
+    }
     setLocationError(null);
     setIsLocating(false);
   }, []);
@@ -202,6 +350,12 @@ export default function PrayerTimesView() {
   };
 
   useEffect(() => {
+    const cachedPosition = readCachedPosition();
+    const fallbackTimer = cachedPosition
+      ? window.setTimeout(() => {
+          setPosition((current) => current ?? cachedPosition);
+        }, 0)
+      : undefined;
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         handleLocationSuccess,
@@ -209,6 +363,9 @@ export default function PrayerTimesView() {
         { enableHighAccuracy: true, maximumAge: 60_000, timeout: 15_000 },
       );
     }
+    return () => {
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+    };
   }, [handleLocationError, handleLocationSuccess]);
 
   useEffect(() => {
@@ -220,7 +377,13 @@ export default function PrayerTimesView() {
     if (!position) return;
     const controller = new AbortController();
 
-    fetchPrayerDay(position, method, madhab, apiDate, controller.signal)
+    fetchPrayerDay(
+      position,
+      method,
+      madhab,
+      apiDate,
+      controller.signal,
+    )
       .then((data) => {
         const key = `${position.latitude},${position.longitude}:${method}:${madhab}:${apiDate}:${retryCount}`;
         setPrayerResult({ key, data });
@@ -306,8 +469,8 @@ export default function PrayerTimesView() {
 
         <aside className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-sm leading-7 text-amber-950">
           {isArabic
-            ? "تُرسل إحداثيات موقعك إلى خدمة AlAdhan لجلب المواقيت. إذا فعّلت الإشعارات ووافقت، تُحفظ إحداثيات مقربة واشتراك الإشعارات في Upstash لجدولة التنبيهات، ويمكن حذفها بإيقاف الإشعارات. قد تختلف النتائج حسب طريقة الحساب وإعدادات المسجد المحلي."
-            : "Your coordinates are sent to AlAdhan for prayer times. If you enable notifications and consent, rounded coordinates and your push subscription are stored in Upstash to schedule alerts; disabling notifications removes them. Results may vary by calculation method and local mosque settings."}
+            ? "تُحسب المواقيت حسب موقعك وطريقة الحساب والعصر التي تختارها. يُحفظ موقعك مقربًا على هذا الجهاز للحساب دون اتصال، وتُرسل إحداثياتك الدقيقة إلى خدمة AlAdhan عند الاتصال. وإذا فعّلت الإشعارات ووافقت، تُحفظ إحداثيات مقربة واشتراك الإشعارات في Upstash لجدولة التنبيهات، ويمكن حذفها بإيقاف الإشعارات. قد تختلف المواقيت قليلًا عن إعدادات المسجد المحلي."
+            : "Prayer times use your location and selected calculation and Asr methods. A rounded location is saved on this device for offline calculations; exact coordinates are sent to AlAdhan when online. If you enable notifications and consent, rounded coordinates and your push subscription are stored in Upstash to schedule alerts; disabling notifications removes them. Your local mosque may use slightly different times."}
         </aside>
 
         <section className="mb-6 rounded-[24px] border border-amber-900/10 bg-white/90 p-5 shadow-sm sm:p-6">
@@ -369,30 +532,14 @@ export default function PrayerTimesView() {
           <section className="mb-6 grid gap-4 rounded-[24px] border border-amber-900/10 bg-white/90 p-5 shadow-sm sm:grid-cols-2 sm:p-6">
             <label className="block text-sm font-bold text-amber-900" htmlFor="calculation-method">
               {isArabic ? "طريقة حساب المواقيت" : "Calculation method"}
-              <select
-                id="calculation-method"
-                value={method}
-                onChange={(event) => setMethod(Number(event.target.value))}
-                className="mt-2 block w-full rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-medium text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
-              >
-                {calculationMethods.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {isArabic ? item.ar : item.en}
-                  </option>
-                ))}
+              <select id="calculation-method" value={method} onChange={(event) => setMethod(Number(event.target.value))} className="mt-2 block w-full rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-medium text-slate-800 focus-visible:ring-2 focus-visible:ring-amber-700">
+                {calculationMethods.map((item) => <option key={item.id} value={item.id}>{isArabic ? item.ar : item.en}</option>)}
               </select>
             </label>
             <label className="block text-sm font-bold text-amber-900" htmlFor="asr-method">
               {isArabic ? "طريقة حساب العصر" : "Asr calculation"}
-              <select
-                id="asr-method"
-                value={madhab}
-                onChange={(event) => setMadhab(Number(event.target.value))}
-                className="mt-2 block w-full rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-medium text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
-              >
-                <option value={0}>
-                  {isArabic ? "الجمهور (الشافعي والمالكي والحنبلي)" : "Standard (Shafi'i, Maliki, Hanbali)"}
-                </option>
+              <select id="asr-method" value={madhab} onChange={(event) => setMadhab(Number(event.target.value))} className="mt-2 block w-full rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-medium text-slate-800 focus-visible:ring-2 focus-visible:ring-amber-700">
+                <option value={0}>{isArabic ? "الجمهور (الشافعي والمالكي والحنبلي)" : "Standard (Shafi'i, Maliki, Hanbali)"}</option>
                 <option value={1}>{isArabic ? "الحنفي" : "Hanafi"}</option>
               </select>
             </label>
@@ -498,15 +645,16 @@ export default function PrayerTimesView() {
             </section>
 
             <p className="text-center text-xs leading-6 text-slate-500">
-              {isArabic ? "مصدر الحساب: " : "Times provided by "}
-              <a
-                href="https://aladhan.com/prayer-times-api"
-                target="_blank"
-                rel="noreferrer"
-                className="font-semibold underline underline-offset-2"
-              >
-                AlAdhan Prayer Times API
-              </a>
+              {prayerDay.meta.offline ? (
+                isArabic ? "حساب تقريبي على الجهاز دون اتصال" : "Approximate calculation on this device (offline)"
+              ) : (
+                <>
+                  {isArabic ? "مصدر الحساب: " : "Times provided by "}
+                  <a href="https://aladhan.com/prayer-times-api" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
+                    AlAdhan Prayer Times API
+                  </a>
+                </>
+              )}
               {" · "}
               {isArabic ? `المنطقة الزمنية: ${prayerDay.meta.timezone}` : `Time zone: ${prayerDay.meta.timezone}`}
             </p>

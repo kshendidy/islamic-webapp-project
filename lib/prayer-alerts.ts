@@ -99,17 +99,25 @@ function endpointIsSupported(endpoint: string) {
   );
 }
 
-export function parsePrayerAlertSettings(value: unknown): PrayerAlertSettings {
-  if (!isRecord(value) || !isRecord(value.subscription) || !isRecord(value.subscription.keys)) {
+export function parseBrowserPushSubscription(value: unknown): BrowserPushSubscription {
+  if (!isRecord(value) || !isRecord(value.keys)) {
     throw new PrayerAlertError("Invalid notification subscription.", 400);
   }
 
-  const endpoint = requiredString(value.subscription.endpoint, "subscription endpoint", 2048);
-  const p256dh = requiredString(value.subscription.keys.p256dh, "subscription key", 256);
-  const auth = requiredString(value.subscription.keys.auth, "subscription key", 256);
+  const endpoint = requiredString(value.endpoint, "subscription endpoint", 2048);
+  const p256dh = requiredString(value.keys.p256dh, "subscription key", 256);
+  const auth = requiredString(value.keys.auth, "subscription key", 256);
   if (!endpointIsSupported(endpoint) || p256dh.length < 16 || auth.length < 8) {
     throw new PrayerAlertError("Unsupported notification subscription.", 400);
   }
+  return { endpoint, expirationTime: typeof value.expirationTime === "number" ? value.expirationTime : null, keys: { p256dh, auth } };
+}
+
+export function parsePrayerAlertSettings(value: unknown): PrayerAlertSettings {
+  if (!isRecord(value)) {
+    throw new PrayerAlertError("Invalid notification subscription.", 400);
+  }
+  const subscription = parseBrowserPushSubscription(value.subscription);
 
   const latitude = value.latitude;
   const longitude = value.longitude;
@@ -140,14 +148,7 @@ export function parsePrayerAlertSettings(value: unknown): PrayerAlertSettings {
   }
 
   return {
-    subscription: {
-      endpoint,
-      expirationTime:
-        typeof value.subscription.expirationTime === "number"
-          ? value.subscription.expirationTime
-          : null,
-      keys: { p256dh, auth },
-    },
+    subscription,
     latitude,
     longitude,
     method,
@@ -180,7 +181,7 @@ export function getPublicVapidKey() {
   return key;
 }
 
-function getVapidConfig() {
+export function getVapidConfig() {
   const publicKey = process.env.VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   const subject = process.env.VAPID_SUBJECT;
@@ -190,7 +191,7 @@ function getVapidConfig() {
   return { publicKey, privateKey, subject };
 }
 
-function getRedis() {
+export function getAlertRedis() {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) {
@@ -199,7 +200,7 @@ function getRedis() {
   return new Redis({ url, token });
 }
 
-function subscriptionId(endpoint: string) {
+export function subscriptionId(endpoint: string) {
   return createHash("sha256").update(endpoint).digest("hex");
 }
 
@@ -345,7 +346,7 @@ async function initialSchedule(settings: PrayerAlertSettings, id: string) {
 
 export async function savePrayerSubscription(settings: PrayerAlertSettings) {
   getVapidConfig();
-  const redis = getRedis();
+  const redis = getAlertRedis();
   const id = subscriptionId(settings.subscription.endpoint);
   const key = subscriptionKey(id);
   const existing = await redis.get<StoredSubscription>(key);
@@ -381,8 +382,12 @@ async function removeSubscription(redis: Redis, id: string) {
 }
 
 export async function deletePrayerSubscription(endpoint: string) {
-  const redis = getRedis();
+  const redis = getAlertRedis();
   await removeSubscription(redis, subscriptionId(endpoint));
+}
+
+export async function hasPrayerSubscription(endpoint: string) {
+  return Boolean(await getAlertRedis().get(subscriptionKey(subscriptionId(endpoint))));
 }
 
 async function refreshSubscription(redis: Redis, id: string, now: number) {
@@ -435,7 +440,7 @@ async function removeScheduledPrayer(redis: Redis, id: string, member: string) {
   await redis.srem(pendingKey(id), member);
 }
 
-function webPushStatus(error: unknown) {
+export function webPushStatus(error: unknown) {
   if (
     error instanceof Error &&
     "statusCode" in error &&
@@ -482,7 +487,6 @@ async function deliverPrayerAlert(redis: Redis, member: string, now: number) {
         body,
         url: "/prayer-times",
         tag: `prayer-${scheduled.date}-${scheduled.prayer}`,
-        audio: "/audio/adhan.mp3",
       }),
       { TTL: 600, urgency: "high" },
     );
@@ -508,7 +512,7 @@ async function deliverPrayerAlert(redis: Redis, member: string, now: number) {
 
 export async function processPrayerAlertQueue() {
   const config = getVapidConfig();
-  const redis = getRedis();
+  const redis = getAlertRedis();
   const lock = await redis.set("prayer-alerts:cron-lock", "locked", {
     nx: true,
     ex: 55,

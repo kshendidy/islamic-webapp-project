@@ -1,0 +1,166 @@
+@layer surfaces {
+  body.app-shell {
+    color: var(--sanctuary-ink);
+    background:
+      radial-gradient(ellipse at 50% 0, #0d3330 0, transparent 48%),
+      linear-gradient(155deg, var(--sanctuary-canvas), var(--sanctuary-canvas-end));
+  }
+  :root[data-theme="parchment"] body.app-shell {
+    background: radial-gradient(ellipse at 50% 0, #fff8df 0, transparent 48%), linear-gradient(155deg, var(--sanctuary-canvas), var(--sanctuary-canvas-end));
+  }
+  :root[data-theme="parchment"] .reader-panel {
+    border-color: var(--sanctuary-border);
+    background: var(--sanctuary-surface);
+    color: var(--sanctuary-ink);
+    box-shadow: 0 18px 48px #523b1b20, inset 0 1px 0 #fff9;
+  }
+  body.app-shell::before {
+    inset: -10%;
+    background: url("/ornaments/girih.svg") 0 0 / 160px 160px repeat;
+    opacity: .07;
+    animation: girih-drift 85s linear infinite alternate;
+  }
+  body.app-shell::after {
+    inset: 0;
+    height: auto;
+    border-radius: 0;
+    background:
+      radial-gradient(circle at 20% 20%, #f9e29c 0 1px, transparent 2px),
+      radial-gradient(circle at 73% 42%, #f9e29c 0 1px, transparent 2px),
+      linear-gradient(112deg, transparent 20%, rgba(249,226,156,.035) 29%, transparent 36%),
+      linear-gradient(70deg, transparent 65%, rgba(249,226,156,.025) 72%, transparent 80%);
+    background-size: 290px 290px, 370px 370px, auto, auto;
+    opacity: .48;
+    filter: none;
+    animation: mote-drift 35s ease-in-out infinite alternate;
+  }
+  .site-header {
+    border-bottom: 1px solid var(--sanctuary-border);
+    background: #071d1d;
+    box-shadow: 0 8px 26px #0005, inset 0 -3px #d4af3722;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .site-brand-mark {
+    border-color: #bda05a;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #31483b, #0a2423);
+    color: #f9e29c;
+  }
+  .site-footer { background: var(--sanctuary-canvas); color: var(--sanctuary-muted); }
+  .site-footer a { color: var(--sanctuary-link); }
+  .home-dashboard-page {
+    color: var(--sanctuary-ink);
+    background: linear-gradient(160deg, var(--sanctuary-canvas), var(--sanctuary-canvas-end));
+  }
+  .home-dashboard-page::before {
+    background: url("/ornaments/girih.svg") 0 0 / 160px repeat;
+    opacity: .06;
+  }
+  .home-dashboard-title { color: var(--sanctuary-ink); line-height: 1.35; letter-spacing: 0; }
+  .home-dashboard-subtitle { color: var(--sanctuary-highlight); letter-spacing: .12em; }
+  .home-share-panel {
+    border-color: var(--sanctuary-border);
+    background: var(--sanctuary-surface);
+  }
+  .home-share-panel h2, .home-stat strong { color: var(--sanctuary-ink); }
+  .home-share-panel p:not(.home-share-eyebrow), .home-stat span { color: var(--sanctuary-muted); }
+  .home-share-link, .home-share-eyebrow, .home-stat-featured strong { color: var(--sanctuary-link); }
+  .home-share-copy-button { color: var(--sanctuary-ink); border-color: var(--sanctuary-border); background: var(--sanctuary-raised); }
+  .ornate-panel { position: relative; border: 1px solid var(--sanctuary-border); box-shadow: inset 0 0 0 4px var(--sanctuary-surface), inset 0 0 0 5px var(--sanctuary-border); }
+  .ornate-panel::after {
+    content: "";
+    position: absolute;
+    inset: .55rem;
+    pointer-events: none;
+    background: url("/ornaments/rosette.svg") left top / 2rem no-repeat, url("/ornaments/rosette.svg") right top / 2rem no-repeat;
+    opacity: .7;
+  }
+  .calendar-page { color: var(--sanctuary-ink); background: var(--sanctuary-canvas); flex: 1; }
+  .calendar-container { width: min(100%, 74rem); margin: 0 auto; padding: 2rem 1rem 4rem; }
+  .calendar-hero, .calendar-panel { padding: clamp(1.25rem, 4vw, 2.5rem); border-radius: 1.5rem; }
+  .calendar-hero { background: linear-gradient(140deg, #123733, #071f22); color: #fffaf0; }
+  .calendar-hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.4; }
+  .calendar-hero p { line-height: 1.9; }
+  .calendar-panel { margin-top: 1.5rem; background: var(--sanctuary-surface); }
+  .calendar-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; text-align: center; }
+  .calendar-heading h2 { font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 800; }
+  .calendar-heading p, .calendar-key { color: var(--sanctuary-muted); font-size: .9rem; line-height: 1.8; }
+  .calendar-heading button { flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid var(--sanctuary-border); border-radius: 50%; color: var(--sanctuary-link); background: var(--sanctuary-raised); font-size: 1.6rem; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; margin-block: 1.5rem; }
+  .calendar-weekday { text-align: center; font-weight: 700; font-size: .8rem; }
+  .calendar-day { min-height: 5rem; padding: .5rem; border: 1px solid var(--sanctuary-border); border-radius: .6rem; background: var(--sanctuary-raised); font-weight: 700; }
+  .calendar-day.is-today { outline: 2px solid var(--sanctuary-focus); outline-offset: -3px; }
+  .calendar-hijri { display: block; color: var(--sanctuary-link); font-size: .8rem; }
+  .calendar-event { display: block; margin-top: .2rem; font-size: .7rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+  .calendar-panel h3 { margin-top: 1.5rem; font-size: 1.2rem; font-weight: 800; }
+  .calendar-events { margin-top: .75rem; line-height: 2; }
+  .adhkar-reminder-panel { margin-bottom: 1.75rem; padding: 1.5rem; border: 1px solid var(--sanctuary-border); border-radius: 1.5rem; color: var(--sanctuary-ink); background: var(--sanctuary-surface); }
+  .adhkar-reminder-panel h2 { font-size: 1.35rem; font-weight: 800; }
+  .adhkar-reminder-panel p { margin-top: .5rem; line-height: 1.8; }
+  .adhkar-reminder-panel button { margin-top: 1rem; padding: .6rem 1rem; border: 1px solid var(--sanctuary-border); border-radius: 999px; background: var(--sanctuary-raised); color: var(--sanctuary-ink); font-weight: 700; }
+  .adhkar-reminder-panel button:disabled { opacity: .6; cursor: wait; }
+  .adhkar-reminder-panel [role="alert"] { color: #ffb4a2; font-weight: 700; }
+  :root[data-theme="parchment"] .adhkar-reminder-panel [role="alert"] { color: #8f1d1d; }
+  .daily-reflection, .ramadan-panel {
+    margin-block: 1.5rem;
+    padding: clamp(1.4rem, 4vw, 2.5rem);
+    border-radius: 1.5rem;
+    background: var(--sanctuary-surface);
+    color: var(--sanctuary-ink);
+  }
+  .daily-reflection h2, .ramadan-panel h2 { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 800; line-height: 1.5; }
+  .daily-reflection p, .ramadan-panel p { margin-top: .6rem; line-height: 1.9; }
+  .daily-reflection-eyebrow, .ramadan-eyebrow { color: var(--sanctuary-link); font-weight: 700; }
+  .daily-reflection .daily-reflection-verse, .ramadan-panel .daily-reflection-verse { margin-block: 1rem; color: var(--sanctuary-highlight); font-family: var(--font-amiri), serif; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 2.2; }
+  .daily-reflection-prompt { font-weight: 700; }
+  .daily-reflection a, .ramadan-panel a { color: var(--sanctuary-link); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+  .ramadan-heading, .ramadan-year, .ramadan-goal-form { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .ramadan-heading { justify-content: space-between; }
+  .ramadan-year button, .ramadan-goal-form button, .ramadan-day-grid button {
+    border: 1px solid var(--sanctuary-border);
+    border-radius: .75rem;
+    background: var(--sanctuary-raised);
+    color: var(--sanctuary-ink);
+    font-weight: 700;
+  }
+  .ramadan-year button { width: 2.5rem; height: 2.5rem; font-size: 1.5rem; }
+  .ramadan-day-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .45rem; margin-top: 1rem; }
+  .ramadan-day-grid button { min-height: 2.8rem; }
+  .ramadan-day-grid button[aria-pressed="true"] { border-color: #d4af37; background: #d4af37; color: #17211f; }
+  .ramadan-day-grid button:disabled, .ramadan-goal-form button:disabled { opacity: .6; cursor: wait; }
+  .ramadan-goal-form { margin-top: 1rem; }
+  .ramadan-goal-form label { font-weight: 700; }
+  .ramadan-goal-form input { width: 7rem; border: 1px solid var(--sanctuary-border); border-radius: .75rem; padding: .6rem; background: var(--sanctuary-raised); color: var(--sanctuary-ink); }
+  .ramadan-goal-form button { padding: .6rem 1rem; }
+  .ramadan-panel .ramadan-count { font-weight: 700; }
+  .ramadan-panel progress { width: min(100%, 32rem); height: 1rem; accent-color: #b28a1f; }
+  .ramadan-panel .ramadan-error { color: #ffb4a2; font-weight: 700; }
+  :root[data-theme="parchment"] .ramadan-panel .ramadan-error { color: #8f1d1d; }
+  .prayer-time-popup {
+    position: fixed;
+    z-index: 100;
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    width: min(24rem, calc(100vw - 2rem));
+    padding: 1.5rem;
+    border: 1px solid #d4af37;
+    border-radius: 1.25rem;
+    background: #092421;
+    color: #fffaf0;
+    box-shadow: 0 16px 48px #0009, inset 0 0 0 4px #092421, inset 0 0 0 5px #8a6d1c;
+  }
+  .prayer-time-popup-eyebrow { color: #f9e29c; font-weight: 700; }
+  .prayer-time-popup h2 { margin-top: .25rem; font-size: 1.5rem; font-weight: 800; line-height: 1.5; }
+  .prayer-time-popup p { line-height: 1.8; }
+  .prayer-time-popup-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+  .prayer-time-popup-actions button { padding: .5rem 1rem; border: 1px solid #d4af37; border-radius: 999px; background: #173c34; color: #fffaf0; font-weight: 700; }
+  .prayer-time-popup-actions button:hover { background: #285348; }
+  @media (max-width: 480px) {
+    .calendar-grid { gap: .2rem; }
+    .calendar-day { min-height: 4rem; padding: .25rem; }
+    .calendar-event { font-size: .6rem; }
+    .ramadan-day-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
+  :focus-visible { outline: 3px solid var(--sanctuary-focus); outline-offset: 3px; }
+}

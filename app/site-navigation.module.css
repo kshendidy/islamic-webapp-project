@@ -1,0 +1,47 @@
+@layer theme, base, legacy, tokens, surfaces, controls, quran, motion, components, utilities;
+@layer legacy {
+.scrollableNav {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.scrollableNav > * {
+  flex-shrink: 0;
+}
+
+.scrollableNav:focus-visible {
+  outline: 2px solid #e9ca82;
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :global(.site-nav).scrollableNav {
+    scrollbar-width: thin;
+    scrollbar-color: #b79559 rgba(255, 244, 219, 0.1);
+    cursor: grab;
+  }
+
+  :global(.site-nav).scrollableNav::-webkit-scrollbar {
+    display: block;
+    height: 7px;
+  }
+
+  :global(.site-nav).scrollableNav::-webkit-scrollbar-track {
+    border-radius: 999px;
+    background: rgba(255, 244, 219, 0.1);
+  }
+
+  :global(.site-nav).scrollableNav::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #b79559;
+  }
+
+  .scrollableNav.dragging,
+  .scrollableNav.dragging * {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+}
